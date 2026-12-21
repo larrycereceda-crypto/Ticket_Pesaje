@@ -1,0 +1,8 @@
+{
+  "name": "Control de pesajes",
+  "short_name": "Pesajes",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F3F4F6",
+  "theme_color": "#1F2A37"
+}

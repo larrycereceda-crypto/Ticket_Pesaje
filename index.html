@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1F2A37">
+<title>Control de pesajes</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div>
+    <small>Conductor</small>
+    <strong id="who">Sin identificar</strong>
+  </div>
+  <span id="status" class="pill">Sin conexión</span>
+</header>
+
+<main>
+  <section id="login" hidden>
+    <h2>Ingreso</h2>
+    <form id="loginForm" class="stack">
+      <label>RUT<input name="rut" required placeholder="12345678-9" autocomplete="username"></label>
+      <label>Clave (6 dígitos)<input name="clave" type="password" inputmode="numeric" required minlength="6" autocomplete="current-password"></label>
+      <button class="primary">Ingresar</button>
+    </form>
+    <p class="note">Funciona sin señal una vez que ingresaste.</p>
+  </section>
+
+  <section id="captura" hidden>
+    <div class="viewfinder" id="viewfinder">
+      <video id="video" autoplay playsinline muted></video>
+      <div class="frame"></div>
+      <span class="live">● EN VIVO</span>
+    </div>
+    <canvas id="canvas" hidden></canvas>
+    <button id="shoot" class="primary">Fotografiar voucher</button>
+    <p class="note">Solo captura en tiempo real con la cámara. No se aceptan fotos de la galería.</p>
+
+    <form id="voucherForm" class="stack" hidden>
+      <h3>Datos del voucher</h3>
+      <p id="ocr" class="diff" hidden></p>
+      <label>N° ticket<input name="ticket" required inputmode="numeric"></label>
+      <label>N° guía<input name="guia" inputmode="numeric"></label>
+      <fieldset>
+        <legend>Origen (kg)</legend>
+        <div class="grid3">
+          <label>Bruto<input name="origBruto" type="number" required min="0"></label>
+          <label>Tara<input name="origTara" type="number" required min="0"></label>
+          <label>Neto<output id="origNeto">0</output></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Destino (kg)</legend>
+        <div class="grid3">
+          <label>Bruto<input name="destBruto" type="number" required min="0"></label>
+          <label>Tara<input name="destTara" type="number" required min="0"></label>
+          <label>Neto<output id="destNeto">0</output></label>
+        </div>
+      </fieldset>
+      <p id="diff" class="diff"></p>
+      <label>Carga<input name="carga" value="Concentrado de hierro"></label>
+      <button class="primary">Confirmar y guardar</button>
+      <button type="button" id="retake" class="secondary">Repetir foto</button>
+    </form>
+  </section>
+
+  <section id="pendientes">
+    <h3>Pendientes de enviar: <span id="count">0</span></h3>
+    <ul id="queue" class="list"></ul>
+    <button id="cambiar" class="secondary">Salir</button>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="config.js"></script>
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

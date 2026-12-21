@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function autenticado() {
+      return request.auth != null;
+    }
+
+    // Jefatura: cuentas que tienen un documento en la colección "jefes" (se agregan desde la consola).
+    function esJefe() {
+      return autenticado() && exists(/databases/$(database)/documents/jefes/$(request.auth.uid));
+    }
+
+    // Perfil de cada conductor (el id del documento es el uid de Authentication).
+    match /conductores/{uid} {
+      allow read: if autenticado() && (request.auth.uid == uid || esJefe());
+      allow write: if esJefe();
+    }
+
+    match /jefes/{uid} {
+      allow read: if autenticado() && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Vouchers: el conductor solo crea los suyos. Jefatura lee todos. Nadie los edita ni borra desde la app.
+    match /vouchers/{id} {
+      allow create: if autenticado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.origNeto > 0
+        && request.resource.data.destNeto > 0;
+      allow read: if esJefe() || (autenticado() && resource.data.uid == request.auth.uid);
+      allow update, delete: if false;
+    }
+
+    // Fotos del voucher, en un documento aparte para que los vouchers sean livianos.
+    match /fotos/{id} {
+      allow create: if autenticado()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.imagen.size() < 1000000;
+      allow read: if esJefe();
+      allow update, delete: if false;
+    }
+  }
+}

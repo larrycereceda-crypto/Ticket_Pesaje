@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jefatura · KPI de tonelaje</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body { max-width: 1200px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; }
+  .kl { font-size: 13px; color: #6B7280; }
+  .kv { font-size: 26px; font-weight: 700; margin: 6px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #E5E7EB; }
+  th { font-size: 12px; color: #6B7280; text-transform: uppercase; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 800px) { .kpis { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <small>Jefatura de operaciones</small>
+    <strong>KPI de tonelaje movido</strong>
+  </div>
+  <span id="estado" class="pill">Cargando…</span>
+</header>
+<main>
+  <section id="login" hidden>
+    <h2>Ingreso de jefatura</h2>
+    <form id="loginForm" class="stack">
+      <label>RUT<input name="rut" required placeholder="12345678-9"></label>
+      <label>Clave<input name="clave" type="password" required minlength="6"></label>
+      <button class="primary">Ingresar</button>
+    </form>
+  </section>
+
+  <section id="panel" hidden>
+    <div class="kpis">
+      <div class="card"><div class="kl">Tonelaje origen</div><div class="kv" id="tOrigen">—</div><div class="kl" id="nViajes"></div></div>
+      <div class="card"><div class="kl">Tonelaje destino</div><div class="kv" id="tDestino">—</div><div class="kl">kg netos</div></div>
+      <div class="card"><div class="kl">Diferencia origen-destino</div><div class="kv" id="tDif">—</div><div class="kl" id="pDif"></div></div>
+      <div class="card"><div class="kl">Viajes con alerta</div><div class="kv" id="tAlertas">—</div><div class="kl">sobre el umbral de control</div></div>
+    </div>
+    <div class="two">
+      <div class="card">
+        <h3>Base por conductor</h3>
+        <table><thead><tr><th>Conductor</th><th class="num">Viajes</th><th class="num">Origen (t)</th><th class="num">Destino (t)</th></tr></thead><tbody id="porCond"></tbody></table>
+      </div>
+      <div class="card">
+        <h3>Base por patente</h3>
+        <table><thead><tr><th>Patente</th><th class="num">Viajes</th><th class="num">Origen (t)</th><th class="num">Destino (t)</th></tr></thead><tbody id="porPat"></tbody></table>
+      </div>
+    </div>
+    <button id="salir" class="secondary">Salir</button>
+  </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
