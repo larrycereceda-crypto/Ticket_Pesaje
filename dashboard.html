@@ -11,11 +11,18 @@
   .card { background: #fff; border-radius: 12px; padding: 16px; }
   .kl { font-size: 13px; color: #6B7280; }
   .kv { font-size: 26px; font-weight: 700; margin: 6px 0; }
+  .filtros { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+  .filtros label { min-width: 160px; }
+  .seg { display: inline-flex; border: 1px solid #D1D5DB; border-radius: 10px; overflow: hidden; }
+  .seg button { height: 40px; min-width: 80px; border: 0; background: #fff; color: #374151; font-size: 14px; font-weight: 600; cursor: pointer; }
+  .seg button.on { background: #1F2A37; color: #fff; }
+  .grafico { position: relative; height: 320px; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
   table { border-collapse: collapse; width: 100%; font-size: 14px; }
   th, td { text-align: left; padding: 8px; border-bottom: 1px solid #E5E7EB; }
   th { font-size: 12px; color: #6B7280; text-transform: uppercase; }
   .num { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: #1D4ED8; }
   @media (max-width: 800px) { .kpis { grid-template-columns: 1fr 1fr; } .two { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -38,12 +45,42 @@
   </section>
 
   <section id="panel" hidden>
+    <div class="card filtros">
+      <label>Desde<input id="desde" type="date"></label>
+      <label>Hasta<input id="hasta" type="date"></label>
+      <div>
+        <div class="kl" style="margin-bottom:6px">Agrupar por</div>
+        <div class="seg" id="granularidad">
+          <button data-g="dia" class="on">Día</button>
+          <button data-g="semana">Semana</button>
+          <button data-g="mes">Mes</button>
+        </div>
+      </div>
+    </div>
+
     <div class="kpis">
       <div class="card"><div class="kl">Tonelaje origen</div><div class="kv" id="tOrigen">—</div><div class="kl" id="nViajes"></div></div>
-      <div class="card"><div class="kl">Tonelaje destino</div><div class="kv" id="tDestino">—</div><div class="kl">kg netos</div></div>
+      <div class="card"><div class="kl">Tonelaje destino</div><div class="kv" id="tDestino">—</div><div class="kl">toneladas netas</div></div>
       <div class="card"><div class="kl">Diferencia origen-destino</div><div class="kv" id="tDif">—</div><div class="kl" id="pDif"></div></div>
       <div class="card"><div class="kl">Viajes con alerta</div><div class="kv" id="tAlertas">—</div><div class="kl">sobre el umbral de control</div></div>
     </div>
+
+    <div class="card">
+      <h3>Tonelaje movido por período</h3>
+      <div class="grafico"><canvas id="chartPeriodo"></canvas></div>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <h3>Tonelaje por conductor</h3>
+        <div class="grafico"><canvas id="chartConductor"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Tonelaje destino por conductor y período</h3>
+        <div class="grafico"><canvas id="chartConductorPeriodo"></canvas></div>
+      </div>
+    </div>
+
     <div class="two">
       <div class="card">
         <h3>Base por conductor</h3>
@@ -54,6 +91,17 @@
         <table><thead><tr><th>Patente</th><th class="num">Viajes</th><th class="num">Origen (t)</th><th class="num">Destino (t)</th></tr></thead><tbody id="porPat"></tbody></table>
       </div>
     </div>
+
+    <div class="card">
+      <h3>Total movido por conductor y por día (t, destino)</h3>
+      <div style="overflow-x:auto"><table id="matriz"></table></div>
+    </div>
+
+    <div class="card">
+      <h3>Últimos vouchers</h3>
+      <table><thead><tr><th>Fecha</th><th>Ticket</th><th>Conductor</th><th>Patente</th><th class="num">Destino (t)</th><th>Foto</th></tr></thead><tbody id="recientes"></tbody></table>
+    </div>
+
     <button id="salir" class="secondary">Salir</button>
   </section>
 </main>
@@ -61,6 +109,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="config.js"></script>
 <script src="dashboard.js"></script>
 </body>
