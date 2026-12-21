@@ -1,7 +1,32 @@
-// Captura de vouchers: ingreso con RUT y clave (Firebase Auth), cámara en vivo,
+// Captura de vouchers: ingreso con patente y RUT (sesión anónima de Firebase), cámara o galería,
 // lectura automática (OCR) y guardado en Firestore, que funciona sin señal.
 const C = window.APP_CONFIG;
 const $ = (s) => document.querySelector(s);
+// Clave genérica para todos los conductores: solo filtra el acceso, no es seguridad fuerte.
+const CLAVE_GENERICA = '1234';
+
+// ---------- Instalación en el teléfono ----------
+let promptInstalar = null;
+const enModoApp = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  promptInstalar = e;
+  $('#btnInstalar').hidden = false;
+  $('#instalar').hidden = false;
+});
+$('#btnInstalar').addEventListener('click', async () => {
+  if (!promptInstalar) return;
+  promptInstalar.prompt();
+  await promptInstalar.userChoice;
+  promptInstalar = null;
+  $('#instalar').hidden = true;
+});
+window.addEventListener('appinstalled', () => { $('#instalar').hidden = true; });
+if (!enModoApp && esIos) {
+  $('#instalar').hidden = false;
+  $('#instalarIos').hidden = false;
+}
 
 firebase.initializeApp(C.firebase);
 const auth = firebase.auth();
@@ -61,46 +86,42 @@ function pintarEstado() {
 }
 
 // ---------- Ingreso ----------
-auth.onAuthStateChanged(async (user) => {
-  if (!user) {
-    perfil = null;
-    localStorage.removeItem('perfil');
-    return mostrarSeccion();
-  }
-  try {
-    const snap = await db.collection('conductores').doc(user.uid).get();
-    if (!snap.exists) {
-      toast('Tu usuario no tiene perfil de conductor. Avisa a jefatura.');
-      return auth.signOut();
-    }
-    perfil = { uid: user.uid, ...snap.data() };
-    localStorage.setItem('perfil', JSON.stringify(perfil));
-  } catch {
-    // Sin señal: usa el perfil guardado si es del mismo usuario.
-    const cache = JSON.parse(localStorage.getItem('perfil') || 'null');
-    if (!cache || cache.uid !== user.uid) toast('No se pudo cargar tu perfil. Conéctate e intenta de nuevo.');
-    else perfil = cache;
-  }
-  mostrarSeccion();
-});
+// Ingreso sin clave: patente, nombre, RUT y empresa. La sesión es anónima de Firebase.
+auth.onAuthStateChanged(() => mostrarSeccion());
 
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
+  const datos = {
+    patente: f.patente.value.trim().toUpperCase(),
+    nombre: f.nombre.value.trim(),
+    rut: f.rut.value.trim(),
+    empresa: f.empresa.value.trim(),
+  };
+  if (!datos.patente || !datos.nombre || !datos.rut) return toast('Completa patente, nombre y RUT.');
+  if (f.clave.value !== CLAVE_GENERICA) return toast('Clave incorrecta.');
   try {
-    await auth.signInWithEmailAndPassword(correoDeRut(f.rut.value), f.clave.value);
+    // La primera vez necesita señal para crear la sesión; después funciona sin conexión.
+    if (!auth.currentUser) await auth.signInAnonymously();
+    perfil = { uid: auth.currentUser.uid, ...datos };
+    localStorage.setItem('perfil', JSON.stringify(perfil));
+    f.reset();
+    mostrarSeccion();
   } catch {
-    toast('RUT o clave incorrectos, o sin conexión.');
+    toast('Necesitas conexión la primera vez para ingresar.');
   }
 });
 
 $('#cambiar').addEventListener('click', async () => {
+  // Se conserva la sesión anónima para que los pesajes pendientes sigan enviándose.
   await borrarBorrador();
-  await auth.signOut();
+  localStorage.removeItem('perfil');
+  perfil = null;
+  mostrarSeccion();
 });
 
 function mostrarSeccion() {
-  const logueado = !!perfil;
+  const logueado = !!perfil && !!auth.currentUser;
   $('#login').hidden = logueado;
   $('#captura').hidden = !logueado;
   if (logueado) {
@@ -146,14 +167,13 @@ async function iniciarCamara() {
   }
 }
 
-$('#shoot').addEventListener('click', () => {
-  const v = $('#video');
-  if (!v.videoWidth) return toast('La cámara aún no está lista.');
+// Convierte la imagen (cámara o galería) en JPEG liviano y arranca la lectura del voucher.
+function fotoDesde(fuente, ancho, alto) {
   const c = $('#canvas');
-  const escala = Math.min(1, 1280 / v.videoWidth);
-  c.width = Math.round(v.videoWidth * escala);
-  c.height = Math.round(v.videoHeight * escala);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  const escala = Math.min(1, 1280 / ancho);
+  c.width = Math.round(ancho * escala);
+  c.height = Math.round(alto * escala);
+  c.getContext('2d').drawImage(fuente, 0, 0, c.width, c.height);
   capturedAt = new Date().toISOString();
   c.toBlob(async (b) => {
     photoBlob = b;
@@ -161,19 +181,40 @@ $('#shoot').addEventListener('click', () => {
     mostrarFormulario();
     leerVoucher(photoBlob);
   }, 'image/jpeg', 0.8);
+}
+
+$('#shoot').addEventListener('click', () => {
+  const v = $('#video');
+  if (!v.videoWidth) return toast('La cámara aún no está lista.');
+  fotoDesde(v, v.videoWidth, v.videoHeight);
+});
+
+$('#galeriaBtn').addEventListener('click', () => $('#galeria').click());
+$('#galeria').addEventListener('change', async (e) => {
+  const archivo = e.target.files[0];
+  e.target.value = '';
+  if (!archivo) return;
+  try {
+    const img = await createImageBitmap(archivo);
+    fotoDesde(img, img.width, img.height);
+  } catch {
+    toast('No se pudo abrir esa imagen.');
+  }
 });
 
 function mostrarFormulario() {
   $('#viewfinder').hidden = true;
   $('#shoot').hidden = true;
-  document.querySelector('.note').hidden = true;
+  $('#galeriaBtn').hidden = true;
+  $('#notaCaptura').hidden = true;
   $('#voucherForm').hidden = false;
 }
 
 function ocultarFormulario() {
   $('#viewfinder').hidden = false;
   $('#shoot').hidden = false;
-  document.querySelector('.note').hidden = false;
+  $('#galeriaBtn').hidden = false;
+  $('#notaCaptura').hidden = false;
   $('#voucherForm').hidden = true;
   $('#ocr').hidden = true;
 }

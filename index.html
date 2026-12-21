@@ -18,11 +18,23 @@
 </header>
 
 <main>
+  <img src="camion.png" alt="Camión" style="display:block;width:100%;max-width:360px;margin:0 auto 12px">
+
+  <section id="instalar" class="stack" hidden>
+    <strong>Instala Control de pesajes en tu teléfono</strong>
+    <p class="note">Quedará como ícono en la pantalla y podrás usarla sin internet.</p>
+    <button id="btnInstalar" class="primary" hidden>Instalar APP</button>
+    <p id="instalarIos" class="note" hidden>En iPhone: toca el botón Compartir de Safari y luego "Agregar a pantalla de inicio".</p>
+  </section>
+
   <section id="login" hidden>
     <h2>Ingreso</h2>
     <form id="loginForm" class="stack">
-      <label>RUT<input name="rut" required placeholder="12345678-9" autocomplete="username"></label>
-      <label>Clave (6 dígitos)<input name="clave" type="password" inputmode="numeric" required minlength="6" autocomplete="current-password"></label>
+      <label>Patente del camión<input name="patente" required placeholder="ABCD12" autocapitalize="characters" autocomplete="off"></label>
+      <label>Nombre del conductor<input name="nombre" required autocomplete="name"></label>
+      <label>RUT<input name="rut" required placeholder="12345678-9" autocomplete="off"></label>
+      <label>Empresa<input name="empresa" autocomplete="off"></label>
+      <label>Clave<input name="clave" type="password" inputmode="numeric" required maxlength="4" autocomplete="off"></label>
       <button class="primary">Ingresar</button>
     </form>
     <p class="note">Funciona sin señal una vez que ingresaste.</p>
@@ -36,7 +48,9 @@
     </div>
     <canvas id="canvas" hidden></canvas>
     <button id="shoot" class="primary">Fotografiar voucher</button>
-    <p class="note">Solo captura en tiempo real con la cámara. No se aceptan fotos de la galería.</p>
+    <button id="galeriaBtn" class="secondary" type="button">Elegir foto de la galería</button>
+    <input id="galeria" type="file" accept="image/*" hidden>
+    <p id="notaCaptura" class="note">Toma la foto con la cámara o elige una imagen de la galería.</p>
 
     <form id="voucherForm" class="stack" hidden>
       <h3>Datos del voucher</h3>

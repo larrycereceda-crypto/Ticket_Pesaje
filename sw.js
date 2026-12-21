@@ -1,4 +1,4 @@
-const CACHE = 'pesajes-v2';
+const CACHE = 'pesajes-v4';
 const SHELL = [
   './',
   'index.html',
@@ -7,6 +7,9 @@ const SHELL = [
   'config.js',
   'parser.js',
   'manifest.webmanifest',
+  'camion.png',
+  'icon-192.png',
+  'icon-512.png',
   'dashboard.html',
   'dashboard.js',
 ];
