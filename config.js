@@ -3,11 +3,11 @@
 window.APP_CONFIG = {
   umbralPct: 0.5,
   firebase: {
-    apiKey: 'PEGA_AQUI',
-    authDomain: 'PEGA_AQUI.firebaseapp.com',
-    projectId: 'PEGA_AQUI',
-    storageBucket: 'PEGA_AQUI.appspot.com',
-    messagingSenderId: 'PEGA_AQUI',
-    appId: 'PEGA_AQUI',
+    apiKey: 'AIzaSyB5No7ThXq8wtP8X737fGa0VGzeKJfncQM',
+    authDomain: 'control-pesaje.firebaseapp.com',
+    projectId: 'control-pesaje',
+    storageBucket: 'control-pesaje.firebasestorage.app',
+    messagingSenderId: '378886909766',
+    appId: '1:378886909766:web:002e6d33284196dab6bf47',
   },
 };
