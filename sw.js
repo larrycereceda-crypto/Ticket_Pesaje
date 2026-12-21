@@ -1,4 +1,4 @@
-const CACHE = 'pesajes-v5';
+const CACHE = 'pesajes-v6';
 const SHELL = [
   './',
   'index.html',
