@@ -30,10 +30,9 @@
   <section id="login" hidden>
     <h2>Ingreso</h2>
     <form id="loginForm" class="stack">
-      <label>Patente del camión<input name="patente" required placeholder="ABCD12" autocapitalize="characters" autocomplete="off"></label>
-      <label>Nombre del conductor<input name="nombre" required autocomplete="name"></label>
-      <label>RUT<input name="rut" required placeholder="12345678-9" autocomplete="off"></label>
-      <label>Empresa<input name="empresa" autocomplete="off"></label>
+      <label>Empresa<select id="selEmpresa" name="empresa" required></select></label>
+      <label>Conductor<select id="selConductor" name="conductor" required></select></label>
+      <label>Patente del camión<select id="selPatente" name="patente" required></select></label>
       <label>Clave<input name="clave" type="password" inputmode="numeric" required maxlength="4" autocomplete="off"></label>
       <button class="primary">Ingresar</button>
     </form>
@@ -92,6 +91,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 <script src="config.js"></script>
+<script src="flota.js"></script>
 <script src="parser.js"></script>
 <script src="app.js"></script>
 </body>

@@ -89,16 +89,60 @@ function pintarEstado() {
 // Ingreso sin clave: patente, nombre, RUT y empresa. La sesión es anónima de Firebase.
 auth.onAuthStateChanged(() => mostrarSeccion());
 
+// ---------- Listas desplegables de ingreso: empresa -> conductor y patente ----------
+const FLOTA = window.FLOTA || [];
+const unicos = (arr) => [...new Set(arr)].sort((a, b) => a.localeCompare(b, 'es'));
+
+function llenar(select, valores, placeholder) {
+  select.innerHTML = '';
+  const op0 = document.createElement('option');
+  op0.value = '';
+  op0.textContent = placeholder;
+  select.appendChild(op0);
+  valores.forEach((v) => {
+    const op = document.createElement('option');
+    op.value = v;
+    op.textContent = v;
+    select.appendChild(op);
+  });
+}
+
+function cargarEmpresas() {
+  llenar($('#selEmpresa'), unicos(FLOTA.map((r) => r.empresa)), 'Elige empresa');
+  llenarConductores();
+}
+
+function llenarConductores() {
+  const emp = $('#selEmpresa').value;
+  const filas = FLOTA.filter((r) => r.empresa === emp);
+  llenar($('#selConductor'), unicos(filas.map((r) => r.conductor)), 'Elige conductor');
+  llenar($('#selPatente'), unicos(filas.map((r) => r.patente)), 'Elige patente');
+}
+
+$('#selEmpresa').addEventListener('change', llenarConductores);
+
+$('#selConductor').addEventListener('change', () => {
+  const fila = FLOTA.find((r) => r.empresa === $('#selEmpresa').value && r.conductor === $('#selConductor').value);
+  if (fila) $('#selPatente').value = fila.patente;
+});
+
+$('#selPatente').addEventListener('change', () => {
+  const fila = FLOTA.find((r) => r.empresa === $('#selEmpresa').value && r.patente === $('#selPatente').value);
+  if (fila) $('#selConductor').value = fila.conductor;
+});
+
+cargarEmpresas();
+
 $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
   const datos = {
-    patente: f.patente.value.trim().toUpperCase(),
-    nombre: f.nombre.value.trim(),
-    rut: f.rut.value.trim(),
-    empresa: f.empresa.value.trim(),
+    patente: f.patente.value,
+    nombre: f.conductor.value,
+    rut: '',
+    empresa: f.empresa.value,
   };
-  if (!datos.patente || !datos.nombre || !datos.rut) return toast('Completa patente, nombre y RUT.');
+  if (!datos.empresa || !datos.nombre || !datos.patente) return toast('Elige empresa, conductor y patente.');
   if (f.clave.value !== CLAVE_GENERICA) return toast('Clave incorrecta.');
   try {
     // La primera vez necesita señal para crear la sesión; después funciona sin conexión.
