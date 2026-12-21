@@ -53,6 +53,24 @@ El id del voucher es un UUID generado en el teléfono: si la misma captura se en
 - Los vouchers no se pueden editar ni borrar desde la app.
 - La foto se toma solo con la cámara en vivo.
 
+## Fotos en Google Drive
+
+Una función de Firebase (`functions/index.js`) copia cada foto a una carpeta de Drive y enlaza el archivo al voucher (campo `fotoDrive`). Requiere el plan Blaze de Firebase (con cobro por uso; el consumo del piloto es mínimo).
+
+1. Crea una carpeta en Drive y copia su ID.
+2. Comparte la carpeta con la cuenta de servicio de las funciones (`<ID_PROYECTO>@appspot.gserviceaccount.com`), con permiso de editor.
+3. En `functions/`, copia `.env.example` a `.env` y pega el ID de la carpeta en `DRIVE_FOLDER_ID`. No subas `.env`.
+4. Activa la API de Google Drive en el proyecto de Google Cloud asociado a Firebase.
+5. Instala y despliega: `cd functions && npm install`, y luego desde la raíz `firebase deploy --only functions,firestore:rules`.
+
+Después de desplegar, la foto se borra de Firestore y queda solo en Drive.
+
+## Tablero
+
+- **Filtros:** rango de fechas y agrupación por día, semana o mes. Afectan a todos los gráficos y tablas.
+- **Gráficos:** tonelaje por período (origen y destino), tonelaje por conductor y tonelaje destino por conductor en cada período.
+- **Matriz:** total movido por conductor y por día, con totales por día y general.
+
 ## Limitaciones del piloto
 
 - **Usuarios:** la creación de cuentas es manual en la consola. Con muchos conductores hay que automatizarla.
