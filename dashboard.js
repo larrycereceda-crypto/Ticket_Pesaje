@@ -8,7 +8,6 @@ const $ = (s) => document.querySelector(s);
 const PALETA = ['#E08A00', '#1F2A37', '#2563EB', '#16A34A', '#DC2626', '#7C3AED', '#0891B2', '#CA8A04', '#DB2777', '#65A30D'];
 const toT = (kg) => Number(kg || 0) / 1000;
 const fmt = (n) => Number(n || 0).toLocaleString('es-CL', { maximumFractionDigits: 1 });
-const correoDeRut = (rut) => rut.replace(/[.\-\s]/g, '').toLowerCase() + '@pesajes.app';
 
 let docs = [];
 let granularidad = 'dia';
@@ -275,9 +274,9 @@ $('#loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
   try {
-    await auth.signInWithEmailAndPassword(correoDeRut(f.rut.value), f.clave.value);
+    await auth.signInWithEmailAndPassword(f.correo.value.trim(), f.clave.value);
   } catch {
-    $('#estado').textContent = 'RUT o clave incorrectos';
+    $('#estado').textContent = 'Correo o clave incorrectos';
     $('#estado').className = 'pill warn';
   }
 });
